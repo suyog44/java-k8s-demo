@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow — Personal Productivity Workspace</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1>TaskFlow</h1>
+          </div>
+          <p class="brand-subtitle">Tasks, Focus Timer &amp; Quick Notes</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="date-pill" aria-label="Today's date">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <path d="M16 2v4M8 2v4M3 10h18"/>
+          </svg>
+          <span id="today-date">Today</span>
+        </div>
+
+        <button type="button" class="btn btn-subtle" id="seed-demo-btn" title="Add sample tasks and quick notes">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3v18M3 12h18"/>
+          </svg>
+          <span>Sample Data</span>
+        </button>
+
+        <button type="button" class="btn btn-icon" id="theme-toggle" aria-label="Toggle dark mode" title="Switch light / dark theme">
+          <svg id="theme-icon-sun" class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+          <svg id="theme-icon-moon" class="icon-sm hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container page-content">
+    <!-- KPI Summary Row -->
+    <section class="kpi-grid" aria-label="Workspace overview">
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Tasks</span>
+          <span class="kpi-badge kpi-terracotta">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+              <path d="M7 9h10M7 13h6"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="stat-total">0</div>
+        <div class="kpi-foot"><span id="stat-due-today">0</span> due today</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Pending</span>
+          <span class="kpi-badge kpi-amber">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 7v5l3 2"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="stat-pending">0</div>
+        <div class="kpi-foot"><span id="stat-high-pending">0</span> high priority</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Completed</span>
+          <span class="kpi-badge kpi-emerald">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 6L9 17l-5-5"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="stat-completed">0</div>
+        <div class="kpi-foot"><span id="stat-notes-count">0</span> quick notes saved</div>
+      </article>
+
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Completion Rate</span>
+          <span class="kpi-badge kpi-plum">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 17l6-6 4 4 8-8"/>
+              <path d="M17 7h4v4"/>
+            </svg>
+          </span>
+        </div>
+        <div class="kpi-value" id="stat-rate">0%</div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="stat-progress-bar" style="width: 0%;"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="workspace-grid">
+      <!-- Left Column: Task Manager -->
+      <div class="workspace-main">
+        <!-- Create Task Card -->
+        <section class="card create-card" aria-label="Add a new task">
+          <div class="card-header">
+            <div>
+              <h2>Create New Task</h2>
+              <p class="card-subtitle">Plan your day with priorities, categories, due dates, and notes.</p>
+            </div>
+          </div>
+
+          <form id="create-form" class="create-form">
+            <div class="create-primary-row">
+              <input
+                type="text"
+                id="task-title"
+                class="input input-lg"
+                placeholder="What needs to get done? (e.g., Finish weekly project report)"
+                maxlength="200"
+                required
+              >
+              <button type="submit" class="btn btn-primary btn-lg" id="add-task-btn">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <path d="M12 5v14M5 12h14"/>
+                </svg>
+                <span>Add Task</span>
+              </button>
+            </div>
+
+            <div class="create-meta-row">
+              <div class="field-group">
+                <label for="task-priority">Priority</label>
+                <select id="task-priority" class="select">
+                  <option value="HIGH">High Priority</option>
+                  <option value="MEDIUM" selected>Medium Priority</option>
+                  <option value="LOW">Low Priority</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="task-category">Category</label>
+                <select id="task-category" class="select">
+                  <option value="Work">Work</option>
+                  <option value="Personal">Personal</option>
+                  <option value="Study">Study</option>
+                  <option value="Health">Health</option>
+                  <option value="Errands">Errands</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="task-due-date">Due Date</label>
+                <input type="date" id="task-due-date" class="input">
+              </div>
+
+              <div class="field-group field-notes">
+                <label for="task-notes">Notes (optional)</label>
+                <input
+                  type="text"
+                  id="task-notes"
+                  class="input"
+                  placeholder="Add extra context or checklist details..."
+                  maxlength="500"
+                >
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- Filter, Search & Task List Card -->
+        <section class="card tasks-card" aria-label="Task list">
+          <div class="toolbar">
+            <div class="tabs" role="tablist" aria-label="Filter by task status">
+              <button type="button" class="tab active" data-filter="all" role="tab" aria-selected="true">
+                All <span class="tab-count" id="tab-count-all">0</span>
+              </button>
+              <button type="button" class="tab" data-filter="pending" role="tab" aria-selected="false">
+                Pending <span class="tab-count" id="tab-count-pending">0</span>
+              </button>
+              <button type="button" class="tab" data-filter="today" role="tab" aria-selected="false">
+                Due Today <span class="tab-count" id="tab-count-today">0</span>
+              </button>
+              <button type="button" class="tab" data-filter="completed" role="tab" aria-selected="false">
+                Completed <span class="tab-count" id="tab-count-completed">0</span>
+              </button>
+            </div>
+
+            <button type="button" class="btn btn-ghost-danger hidden" id="clear-completed-btn">
+              Clear Completed
+            </button>
+          </div>
+
+          <div class="filter-bar">
+            <div class="search-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="M21 21l-4.35-4.35"/>
+              </svg>
+              <input
+                type="search"
+                id="search-input"
+                class="input search-input"
+                placeholder="Search tasks or notes..."
+              >
+            </div>
+
+            <select id="filter-category" class="select select-compact" aria-label="Filter by category">
+              <option value="ALL">All Categories</option>
+              <option value="Work">Work</option>
+              <option value="Personal">Personal</option>
+              <option value="Study">Study</option>
+              <option value="Health">Health</option>
+              <option value="Errands">Errands</option>
+            </select>
+
+            <select id="filter-priority" class="select select-compact" aria-label="Filter by priority">
+              <option value="ALL">All Priorities</option>
+              <option value="HIGH">High</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="LOW">Low</option>
+            </select>
+
+            <select id="sort-by" class="select select-compact" aria-label="Sort tasks">
+              <option value="newest">Newest First</option>
+              <option value="due">Due Date: Soonest</option>
+              <option value="priority">Priority: High → Low</option>
+              <option value="alpha">Alphabetical</option>
+              <option value="oldest">Oldest First</option>
+            </select>
+          </div>
+
+          <ul id="task-list" class="task-list" aria-live="polite"></ul>
+
+          <!-- Empty State -->
+          <div id="empty-state" class="empty-state hidden">
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M9 11l3 3L22 4"/>
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+              </svg>
+            </div>
+            <h3 id="empty-title">No tasks yet</h3>
+            <p id="empty-desc">Create your first task above, or load sample tasks and quick notes to see the full workspace in action.</p>
+            <div class="empty-actions">
+              <button type="button" class="btn btn-primary" id="empty-seed-btn">Load Sample Data</button>
+              <button type="button" class="btn btn-subtle hidden" id="reset-filters-btn">Reset Filters</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Sidebar: Focus Timer, Quick Notes & Insights -->
+      <aside class="workspace-sidebar">
+        <!-- Feature 1: Focus Timer (Pomodoro) -->
+        <section class="card timer-card" aria-label="Focus Timer">
+          <div class="card-header">
+            <div>
+              <h2>Focus Timer</h2>
+              <p class="card-subtitle">Stay locked in with timed sessions</p>
+            </div>
+            <span class="session-pill" id="focus-sessions-pill">0 sessions</span>
+          </div>
+
+          <div class="timer-modes" role="group" aria-label="Timer duration presets">
+            <button type="button" class="mode-btn active" data-mode="focus" data-minutes="25">Focus 25m</button>
+            <button type="button" class="mode-btn" data-mode="short" data-minutes="5">Short 5m</button>
+            <button type="button" class="mode-btn" data-mode="long" data-minutes="15">Long 15m</button>
+          </div>
+
+          <div class="timer-focus-task" id="timer-active-task-bar">
+            <span class="focus-dot"></span>
+            <span class="focus-task-text" id="timer-active-task">Free focus session — pick a task to link</span>
+            <button type="button" class="focus-clear-btn hidden" id="clear-focus-task-btn" title="Unlink task" aria-label="Unlink task">&times;</button>
+          </div>
+
+          <div class="timer-display-box">
+            <div class="timer-clock mono" id="timer-display">25:00</div>
+            <div class="timer-progress-track">
+              <div class="timer-progress-fill" id="timer-progress-bar" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="timer-controls">
+            <button type="button" class="btn btn-primary btn-full" id="timer-start-btn">Start Focus</button>
+            <button type="button" class="btn btn-subtle" id="timer-reset-btn">Reset</button>
+          </div>
+        </section>
+
+        <!-- Feature 2: Quick Notes (Persisted in DB) -->
+        <section class="card notes-card" aria-label="Quick Notes">
+          <div class="card-header">
+            <div>
+              <h2>Quick Notes</h2>
+              <p class="card-subtitle">Jot ideas &amp; convert them to tasks</p>
+            </div>
+            <button type="button" class="btn btn-subtle btn-xs" id="toggle-note-form-btn">
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                <path d="M12 5v14M5 12h14"/>
+              </svg>
+              <span>New</span>
+            </button>
+          </div>
+
+          <form id="note-form" class="note-composer hidden">
+            <input
+              type="text"
+              id="note-title"
+              class="input"
+              placeholder="Note heading (e.g., Meeting takeaways)"
+              maxlength="120"
+              required
+            >
+            <textarea
+              id="note-content"
+              class="input textarea textarea-sm"
+              rows="2"
+              placeholder="Write a quick reminder, idea, or list..."
+              maxlength="1000"
+            ></textarea>
+            <div class="note-composer-footer">
+              <div class="color-picker" role="radiogroup" aria-label="Note color">
+                <button type="button" class="color-dot dot-amber active" data-color="amber" aria-label="Amber"></button>
+                <button type="button" class="color-dot dot-rose" data-color="rose" aria-label="Rose"></button>
+                <button type="button" class="color-dot dot-emerald" data-color="emerald" aria-label="Emerald"></button>
+                <button type="button" class="color-dot dot-plum" data-color="plum" aria-label="Plum"></button>
+              </div>
+              <div class="note-composer-actions">
+                <button type="button" class="btn btn-subtle btn-xs" id="cancel-note-btn">Cancel</button>
+                <button type="submit" class="btn btn-primary btn-xs" id="save-note-btn">Save Note</button>
+              </div>
+            </div>
+          </form>
+
+          <ul id="notes-list" class="notes-list" aria-live="polite"></ul>
+
+          <div id="notes-empty" class="notes-empty hidden">
+            <p>No quick notes yet. Save ideas here or promote any note straight into your task list.</p>
+          </div>
+        </section>
+
+        <!-- Feature 3: Task Insights -->
+        <section class="card insights-card" aria-label="Task insights">
+          <div class="card-header">
+            <div>
+              <h2>Workspace Insights</h2>
+              <p class="card-subtitle">Pending priorities &amp; categories</p>
+            </div>
+          </div>
+
+          <div class="priority-pills-grid">
+            <div class="priority-summary-box p-high">
+              <span class="p-label">High</span>
+              <strong id="pending-high-count">0</strong>
+            </div>
+            <div class="priority-summary-box p-medium">
+              <span class="p-label">Medium</span>
+              <strong id="pending-medium-count">0</strong>
+            </div>
+            <div class="priority-summary-box p-low">
+              <span class="p-label">Low</span>
+              <strong id="pending-low-count">0</strong>
+            </div>
+          </div>
+
+          <div class="insights-divider"></div>
+
+          <div id="category-breakdown" class="breakdown-list"></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>TaskFlow</strong> &mdash; Plan clearly, focus deeply, finish stronger.</span>
+      <span class="footer-tip">Tip: Click the timer icon on any task to focus on it, or convert any Quick Note into a task.</span>
+    </div>
+  </footer>
+
+  <!-- Edit Task Modal -->
+  <div id="edit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="edit-modal-title">Edit Task</h2>
+        <button type="button" class="btn btn-icon" id="close-modal-btn" aria-label="Close modal">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="edit-form" class="modal-form">
+        <input type="hidden" id="edit-id">
+
+        <div class="field-group">
+          <label for="edit-title">Task Title</label>
+          <input type="text" id="edit-title" class="input" maxlength="200" required>
+        </div>
+
+        <div class="field-group">
+          <label for="edit-notes">Notes</label>
+          <textarea id="edit-notes" class="input textarea" rows="3" maxlength="500" placeholder="Optional details..."></textarea>
+        </div>
+
+        <div class="modal-three-col">
+          <div class="field-group">
+            <label for="edit-priority">Priority</label>
+            <select id="edit-priority" class="select">
+              <option value="HIGH">High</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="LOW">Low</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="edit-category">Category</label>
+            <select id="edit-category" class="select">
+              <option value="Work">Work</option>
+              <option value="Personal">Personal</option>
+              <option value="Study">Study</option>
+              <option value="Health">Health</option>
+              <option value="Errands">Errands</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="edit-due-date">Due Date</label>
+            <input type="date" id="edit-due-date" class="input">
+          </div>
+        </div>
+
+        <label class="checkbox-inline">
+          <input type="checkbox" id="edit-done">
+          <span>Mark this task as completed</span>
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-subtle" id="cancel-edit-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Note Modal -->
+  <div id="edit-note-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="edit-note-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="edit-note-modal-title">Edit Quick Note</h2>
+        <button type="button" class="btn btn-icon" id="close-note-modal-btn" aria-label="Close modal">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="edit-note-form" class="modal-form">
+        <input type="hidden" id="edit-note-id">
+
+        <div class="field-group">
+          <label for="edit-note-title">Title</label>
+          <input type="text" id="edit-note-title" class="input" maxlength="120" required>
+        </div>
+
+        <div class="field-group">
+          <label for="edit-note-content">Content</label>
+          <textarea id="edit-note-content" class="input textarea" rows="4" maxlength="1000" placeholder="Note details..."></textarea>
+        </div>
+
+        <div class="modal-two-col">
+          <div class="field-group">
+            <label for="edit-note-color">Color Tag</label>
+            <select id="edit-note-color" class="select">
+              <option value="amber">Amber</option>
+              <option value="rose">Dusty Rose</option>
+              <option value="emerald">Emerald</option>
+              <option value="plum">Warm Plum</option>
+            </select>
+          </div>
+          <div class="field-group" style="justify-content: flex-end;">
+            <label class="checkbox-inline" style="padding: 9px 0;">
+              <input type="checkbox" id="edit-note-pinned">
+              <span>Pin to top</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-subtle" id="cancel-edit-note-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Note</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
